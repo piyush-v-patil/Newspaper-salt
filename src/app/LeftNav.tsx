@@ -199,7 +199,7 @@ function NavBody() {
   const status = useRitualStatus();
   const weeklyStatus = useWeeklyStatus();
   return (
-    <nav aria-label="Main" className="flex h-full w-[224px] flex-col bg-panel px-2.5 py-3">
+    <nav aria-label="Main" data-dim-zone className="flex h-full w-[224px] flex-col bg-panel px-2.5 py-3" style={{ boxShadow: 'inset -1px 0 0 var(--edge)' }}>
       <div className="flex items-center justify-between px-2 pb-3">
         <AppMenu />
         <button

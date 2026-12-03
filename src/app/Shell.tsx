@@ -1,6 +1,6 @@
 import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useEffect } from 'react';
-import { ReferenceDataProvider, useProfile } from '@/data/ReferenceData';
+import { ReferenceDataProvider, useProfile, useSettings } from '@/data/ReferenceData';
 import { NoRoomDialog } from '@/features/calendar/NoRoomDialog';
 import { FocusBar } from '@/features/focus/FocusBar';
 import { FocusNudges } from '@/features/focus/FocusNudges';
@@ -17,6 +17,7 @@ import { RightPanel } from './RightPanel';
 import { UndoToast } from './UndoToast';
 import { useTheme } from './theme';
 import { useAutoBackup } from './useAutoBackup';
+import { useIdleDim } from './useIdleDim';
 import { useSync } from '@/sync/useSync';
 import { FirstSyncChoice } from '@/features/settings/AccountSettings';
 import { useDayChange } from './useToday';
@@ -47,6 +48,7 @@ export function Shell() {
 function ShellBody() {
   useTheme();
   useAutoBackup();
+  useIdleDim(useSettings().dimIdleMenus ?? true);
   useSync();
   useGlobalShortcuts();
   useTaskShortcuts();

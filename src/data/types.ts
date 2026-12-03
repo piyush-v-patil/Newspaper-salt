@@ -217,6 +217,8 @@ export interface Settings {
   lightTheme: string;
   /** Colour theme used in dark mode. */
   darkTheme: string;
+  /** Dark mode: fade the side menus after a minute idle, against OLED burn-in. */
+  dimIdleMenus?: boolean;
   timeFormat: '12h' | '24h';
   weekStartsOn: 0 | 1;
   defaultView: DefaultView;

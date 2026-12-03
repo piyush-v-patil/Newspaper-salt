@@ -21,6 +21,8 @@ export interface Theme {
   id: string;
   name: string;
   colors: ThemeColors;
+  /** Further custom properties a theme needs, such as outlines where shadows cannot show. */
+  extra?: Record<string, string>;
 }
 
 export const LIGHT_THEMES = [
@@ -84,6 +86,22 @@ export const DARK_THEMES = [
     },
   },
   {
+    // For OLED screens: pure black (those pixels are off), structure drawn
+    // with thin dim outlines instead of shadows, and text a little softer
+    // than pure white to cut glare.
+    id: 'oled',
+    name: 'OLED',
+    colors: {
+      canvas: '#000000', panel: '#000000', surface: '#050505', hover: '#141416', line: '#232326', 'line-strong': '#36363b',
+      ink: '#e4e4e7', 'ink-2': '#9d9da6', 'ink-3': '#64646c', accent: '#5e9ef0', 'accent-soft': '#0e1d33',
+    },
+    extra: {
+      '--sh-card': '0 0 0 1px #1c1c1f',
+      '--sh-pop': '0 0 0 1px #2c2c31, 0 12px 32px rgb(0 0 0 / 0.9)',
+      '--edge': '#1c1c1f',
+    },
+  },
+  {
     id: 'black',
     name: 'Black',
     colors: {
@@ -122,5 +140,5 @@ export function darkTheme(id: string): Theme {
 
 /** CSS custom properties for a theme, as index.html applies them before the app loads. */
 export function themeVars(theme: Theme): Record<string, string> {
-  return Object.fromEntries(Object.entries(theme.colors).map(([key, value]) => [`--${key}`, value]));
+  return { ...Object.fromEntries(Object.entries(theme.colors).map(([key, value]) => [`--${key}`, value])), ...(theme.extra ?? {}) };
 }

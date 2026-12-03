@@ -5,7 +5,18 @@
  * Design tokens. Every colour in the app comes from here, so the visual
  * calibration pass (Phase 7) is a change to this file only.
  */
+/* Side menus fade when idle in dark mode (see useIdleDim). */
+[data-dim-zone] {
+  transition: opacity 0.35s ease;
+}
+:root[data-menus-idle] [data-dim-zone]:not(:focus-within) {
+  opacity: 0.45;
+  transition: opacity 1.5s ease;
+}
+
 :root {
+  /* The edge between side menus and the page; only themes that need it draw it. */
+  --edge: transparent;
   /* A soft grey workspace with white cards on it; the navigation a shade darker. */
   --canvas: #f7f7f8;
   --panel: #efeff1;
@@ -176,9 +187,11 @@ body {
   background-color: color-mix(in srgb, var(--tag) 82%, var(--surface));
   color: color-mix(in srgb, var(--tag) 22%, #2b2118);
 }
+/* In the dark, a big bright block glares (and on OLED wears the screen), so timeboxes are a deep tint with light text. */
 [data-theme='dark'] .session-block {
-  background-color: color-mix(in srgb, var(--tag) 70%, var(--surface));
-  color: color-mix(in srgb, var(--tag) 15%, #1a140d);
+  background-color: color-mix(in srgb, var(--tag) 34%, var(--surface));
+  box-shadow: inset 3px 0 0 var(--tag);
+  color: color-mix(in srgb, var(--tag) 35%, white);
 }
 /* Time actually worked: diagonal stripes in the channel's colour. */
 .tracked-block {
@@ -190,6 +203,8 @@ body {
   color: color-mix(in srgb, var(--tag) 25%, var(--ink));
 }
 [data-theme='dark'] .tracked-block {
+  background-image: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--tag) 45%, transparent) 0 2px, transparent 2px 6px);
+  border-color: color-mix(in srgb, var(--tag) 60%, transparent);
   color: color-mix(in srgb, var(--tag) 40%, white);
 }
 .time-pill {

@@ -8,6 +8,7 @@ const STORAGE_KEY = 'pi-theme';
 
 /** The chosen theme for each mode; kept here so Shift+L can switch without waiting for settings to reload. */
 let chosen = { light: 'classic', dark: 'classic' };
+let applied: string[] = [];
 
 function resolvesDark(mode: DarkMode): boolean {
   return mode === 'on' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -27,7 +28,10 @@ function apply(mode: DarkMode): void {
   const root = document.documentElement;
   root.dataset.theme = dark ? 'dark' : 'light';
   const vars = themeVars(dark ? darkTheme(chosen.dark) : lightTheme(chosen.light));
+  // Clear what the previous theme set and this one does not (an outline only one theme uses, say).
+  for (const name of applied) if (!(name in vars)) root.style.removeProperty(name);
   for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
+  applied = Object.keys(vars);
   remember(STORAGE_KEY, mode);
   remember(`${STORAGE_KEY}-light`, JSON.stringify(themeVars(lightTheme(chosen.light))));
   remember(`${STORAGE_KEY}-dark`, JSON.stringify(themeVars(darkTheme(chosen.dark))));

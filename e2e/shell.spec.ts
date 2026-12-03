@@ -119,3 +119,27 @@ test('a colour theme can be picked for light and for dark, and it sticks', async
   await page.keyboard.press('Shift+L');
   await expect(html).toHaveCSS('--canvas', '#0f1524');
 });
+
+test('the OLED theme is true black, and in dark mode the side menus dim when idle', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-11-17T09:00:00') });
+  await page.goto('/settings?section=general');
+  const html = page.locator('html');
+  await page.getByRole('radiogroup', { name: 'Dark theme' }).getByRole('radio', { name: 'OLED' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(html).toHaveCSS('--canvas', '#000000');
+  await expect(html).toHaveCSS('--surface', '#050505');
+
+  // Away from the menus for over a minute: they fade. Coming near brings them back.
+  await page.mouse.move(700, 400);
+  await page.clock.fastForward(70_000);
+  await expect(html).toHaveAttribute('data-menus-idle', 'true');
+  await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCSS('opacity', '0.45');
+  await page.mouse.move(250, 400);
+  await expect(html).not.toHaveAttribute('data-menus-idle');
+
+  // It can be switched off.
+  await page.getByRole('switch', { name: 'Dim side menus when idle' }).click();
+  await page.mouse.move(700, 400);
+  await page.clock.fastForward(70_000);
+  await expect(html).not.toHaveAttribute('data-menus-idle');
+});

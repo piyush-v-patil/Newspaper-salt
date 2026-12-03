@@ -72,7 +72,7 @@ export function RightPanel() {
       >
         {rightOpen && <PanelBody kind={active.kind} onCalendar={onCalendar} />}
       </aside>
-      <div role="toolbar" aria-label="Side panels" className="flex w-12 flex-col items-center gap-1 border-l border-line py-3">
+      <div role="toolbar" aria-label="Side panels" data-dim-zone className="flex w-12 flex-col items-center gap-1 border-l border-line py-3">
         {shown.map(({ kind, label, icon: Icon, hint }) => {
           const on = rightOpen && rightPanel === kind;
           return (
