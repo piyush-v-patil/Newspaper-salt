@@ -4,16 +4,21 @@ import { isDay, type Day } from '@/domain/dates';
 import { BoardPage } from '@/features/board/BoardPage';
 import { CalendarPage } from '@/features/calendar/CalendarPage';
 import { FloatingFocusBar } from '@/features/focus/FloatingFocusBar';
-import { FocusPage } from '@/features/focus/FocusPage';
-import { HighlightsPage } from '@/features/rituals/HighlightsPage';
-import { PlanPage } from '@/features/rituals/PlanPage';
-import { ShutdownPage } from '@/features/rituals/ShutdownPage';
 import { BacklogPage } from '@/features/lists/BacklogPage';
 import { WeekPage } from '@/features/week/WeekPage';
-import { WeeklyPlanPage, WeeklyReviewPage } from '@/features/rituals/WeeklyPages';
-import { SetupPage } from '@/features/setup/SetupPage';
-import { SETTINGS_SECTIONS, SettingsPage, type SettingsSection } from '@/features/settings/SettingsPage';
 import { TodayPage } from '@/features/today/TodayPage';
+import { lazy } from 'react';
+import { SETTINGS_SECTIONS, type SettingsSection } from '@/features/settings/sections';
+
+// Screens used now and then load when first opened, so Today appears sooner.
+const FocusPage = lazy(() => import('@/features/focus/FocusPage').then((m) => ({ default: m.FocusPage })));
+const HighlightsPage = lazy(() => import('@/features/rituals/HighlightsPage').then((m) => ({ default: m.HighlightsPage })));
+const PlanPage = lazy(() => import('@/features/rituals/PlanPage').then((m) => ({ default: m.PlanPage })));
+const ShutdownPage = lazy(() => import('@/features/rituals/ShutdownPage').then((m) => ({ default: m.ShutdownPage })));
+const WeeklyPlanPage = lazy(() => import('@/features/rituals/WeeklyPages').then((m) => ({ default: m.WeeklyPlanPage })));
+const WeeklyReviewPage = lazy(() => import('@/features/rituals/WeeklyPages').then((m) => ({ default: m.WeeklyReviewPage })));
+const SetupPage = lazy(() => import('@/features/setup/SetupPage').then((m) => ({ default: m.SetupPage })));
+const SettingsPage = lazy(() => import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 import { ROUTER_BASE } from './appPath';
 import { Shell } from './Shell';
 

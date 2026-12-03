@@ -3,7 +3,7 @@ import { useUi } from '@/app/uiStore';
 import { useToday } from '@/app/useToday';
 import { TimeGrid } from './TimeGrid';
 
-const zoomButton = 'grid h-5 w-5 place-items-center rounded text-ink-3 hover:bg-hover hover:text-ink';
+const zoomButton = 'grid h-6 w-6 place-items-center rounded text-ink-3 hover:bg-hover hover:text-ink';
 
 /** Shows or hides the time actually worked, drawn beside the plan. */
 export function TrackedToggle({ compact = false }: { compact?: boolean }) {
@@ -34,7 +34,7 @@ export function CalendarPanel() {
   const zoom = useUi((s) => s.zoomCalendar);
   return (
     <div className="relative flex h-full w-[max(300px,100%)] flex-col">
-      <div className="flex h-7 shrink-0 items-center gap-0.5 px-2">
+      <div className="flex h-8 shrink-0 items-center gap-0.5 px-2">
         <button type="button" aria-label="Zoom in" title="Zoom in" onClick={() => zoom(1)} className={zoomButton}>
           <Plus size={13} />
         </button>

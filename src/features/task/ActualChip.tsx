@@ -49,10 +49,18 @@ function EntryForm({
       }}
     >
       <div className="flex flex-wrap items-center gap-1.5">
-        <input type="date" aria-label="Day" value={day} max={today()} onChange={(e) => setDay(e.target.value)} className={field} />
-        <input type="time" aria-label="Start" value={start} onChange={(e) => setStart(e.target.value)} className={field} />
-        <span className="text-ink-3">–</span>
-        <input type="time" aria-label="End" value={end} onChange={(e) => setEnd(e.target.value)} className={field} />
+        <label className="flex flex-col gap-0.5 text-[11px] text-ink-3">
+          Day
+          <input type="date" aria-label="Day" value={day} max={today()} onChange={(e) => setDay(e.target.value)} className={field} />
+        </label>
+        <label className="flex flex-col gap-0.5 text-[11px] text-ink-3">
+          Start
+          <input type="time" aria-label="Start" value={start} onChange={(e) => setStart(e.target.value)} className={field} />
+        </label>
+        <label className="flex flex-col gap-0.5 text-[11px] text-ink-3">
+          End
+          <input type="time" aria-label="End" value={end} onChange={(e) => setEnd(e.target.value)} className={field} />
+        </label>
       </div>
       {error && <p className="text-[12px] text-over">{error}</p>}
       <div className="flex justify-end gap-1">
@@ -94,7 +102,7 @@ function EntryRow({ entry, subtaskTitle }: { entry: TimeEntry; subtaskTitle?: st
         type="button"
         aria-label="Edit entry"
         onClick={() => setEditing(true)}
-        className="grid h-4 w-4 place-items-center rounded text-ink-3 opacity-0 hover:text-ink focus-visible:opacity-100 group-hover:opacity-100"
+        className="grid h-6 w-6 place-items-center rounded text-ink-3 opacity-0 hover:text-ink focus-visible:opacity-100 group-hover:opacity-100"
       >
         <Pencil size={11} />
       </button>
@@ -102,7 +110,7 @@ function EntryRow({ entry, subtaskTitle }: { entry: TimeEntry; subtaskTitle?: st
         type="button"
         aria-label="Delete entry"
         onClick={() => void deleteTimeEntry(entry.id)}
-        className="grid h-4 w-4 place-items-center rounded text-ink-3 opacity-0 hover:text-over focus-visible:opacity-100 group-hover:opacity-100"
+        className="grid h-6 w-6 place-items-center rounded text-ink-3 opacity-0 hover:text-over focus-visible:opacity-100 group-hover:opacity-100"
       >
         <X size={11} />
       </button>

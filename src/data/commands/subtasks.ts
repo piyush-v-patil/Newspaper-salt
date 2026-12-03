@@ -60,9 +60,13 @@ export const deleteSubtask = command(async (id: Id): Promise<void> => {
   const before = await db.subtasks.get(id);
   if (!before) return;
   await db.subtasks.delete(id);
-  recordUndo('Delete subtask', async () => {
-    await db.subtasks.add(before);
-  });
+  recordUndo(
+    'Subtask deleted',
+    async () => {
+      await db.subtasks.add(before);
+    },
+    true,
+  );
 });
 
 /** A subtask's own estimate. */

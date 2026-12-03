@@ -89,7 +89,7 @@ function SubtaskRow({ subtask, onEnter, actualMs, timer }: { subtask: Subtask; o
         type="button"
         aria-label={`Delete ${subtask.title}`}
         onClick={() => void deleteSubtask(subtask.id)}
-        className="grid h-5 w-5 place-items-center rounded text-ink-3 opacity-0 hover:text-over focus-visible:opacity-100 group-hover:opacity-100"
+        className="grid h-6 w-6 place-items-center rounded text-ink-3 opacity-0 hover:text-over focus-visible:opacity-100 group-hover:opacity-100"
       >
         <X size={13} />
       </button>

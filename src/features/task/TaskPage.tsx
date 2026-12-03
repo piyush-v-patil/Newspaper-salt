@@ -24,7 +24,7 @@ import { useParallelTimers, useRunningTimer, useSubtasks, useTask } from '@/data
 import type { Task } from '@/data/types';
 import { CheckCircle } from '@/ui/CheckCircle';
 import { ActualFigure } from './ActualChip';
-import { NotesEditor } from './NotesEditor';
+import { LazyNotesEditor as NotesEditor } from './LazyNotesEditor';
 import { MergeDialog } from './MergeDialog';
 import { RepeatDialog } from './RepeatDialog';
 import { Subtasks } from './Subtasks';

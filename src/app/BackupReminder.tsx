@@ -29,7 +29,7 @@ export function BackupReminder() {
   }
 
   return (
-    <div role="note" aria-label="Back up your data" className="mx-1 mt-auto flex flex-col gap-2 rounded-lg border border-line bg-surface p-3 text-[12.5px]">
+    <div role="note" aria-label="Back up your data" className="mx-1 flex flex-col gap-2 rounded-lg border border-line bg-surface p-3 text-[12.5px]">
       <p className="flex items-center gap-1.5 font-medium text-ink">
         <HardDriveDownload size={14} /> Back up your data
       </p>

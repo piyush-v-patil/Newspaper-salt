@@ -60,7 +60,7 @@ export function RightPanel() {
   }, [overlayPanel]);
 
   return (
-    <div className="flex shrink-0">
+    <div role="region" aria-label="Right side" className="flex shrink-0">
       {overlayPanel && rightOpen && (
         <button type="button" aria-label="Close panel" onClick={() => useUi.setState({ rightOpen: false })} className="absolute inset-0 z-20 cursor-default bg-black/20" />
       )}

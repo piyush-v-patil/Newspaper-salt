@@ -56,18 +56,27 @@ export function AccountForm({ compact = false }: { compact?: boolean }) {
       }}
       className={`flex flex-col gap-2.5 ${compact ? '' : 'max-w-[340px]'}`}
     >
-      <input type="email" required autoComplete="email" placeholder="Email" aria-label="Email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
-      <input
-        type="password"
-        required
-        minLength={8}
-        autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
-        placeholder={mode === 'in' ? 'Password' : 'Password (8 characters or more)'}
-        aria-label="Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        className={field}
-      />
+      <label className="flex flex-col gap-1">
+        <span className="text-[12.5px] font-medium text-ink-2">Email</span>
+        <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-[12.5px] font-medium text-ink-2">Password</span>
+        <input
+          type="password"
+          required
+          minLength={8}
+          autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className={field}
+        />
+        {mode === 'up' && (
+          <span className={`text-[12px] ${password.length > 0 && password.length < 8 ? 'text-over' : 'text-ink-3'}`}>
+            {password.length > 0 && password.length < 8 ? `${8 - password.length} more ${8 - password.length === 1 ? 'character' : 'characters'} needed` : '8 characters or more'}
+          </span>
+        )}
+      </label>
       {error && (
         <p role="alert" className="text-[12.5px] text-over">
           {error}

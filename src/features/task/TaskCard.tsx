@@ -178,7 +178,7 @@ export function CounterPill({ task }: { task: Task }) {
           void bumpCounter(task.id, 1);
         }}
         onPointerDown={(e) => e.stopPropagation()}
-        className="grid h-5 w-5 place-items-center rounded-full border border-line text-ink-3 transition-colors hover:border-line-strong hover:bg-hover hover:text-ink"
+        className="grid h-6 w-6 place-items-center rounded-full border border-line text-ink-3 transition-colors hover:border-line-strong hover:bg-hover hover:text-ink"
       >
         <Plus size={11} strokeWidth={2.5} />
       </button>

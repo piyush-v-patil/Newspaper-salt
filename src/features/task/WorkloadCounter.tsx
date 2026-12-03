@@ -57,7 +57,8 @@ export function WorkloadCounter({ day, tasks }: { day: Day; tasks: Task[] }) {
       data-testid="workload"
       data-level={level}
       title={`${formatMinutes(workload.workPlanned)} of work planned against a ${formatMinutes(threshold)} threshold. Click to switch between all tasks, work only, and actual against planned.`}
-      className="flex w-full flex-col gap-1 rounded text-left"
+      // The bar is thin, but the button around it is a comfortable 24px to click.
+      className="-my-[9px] flex min-h-6 w-full flex-col justify-center gap-1 rounded py-[9px] text-left"
     >
       <span className="h-[6px] w-full overflow-hidden rounded-full bg-line">
         <span className={`block h-full rounded-full transition-[width,background-color] duration-300 ${FILL[level]}`} style={{ width: `${percent}%` }} />

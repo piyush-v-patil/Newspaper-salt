@@ -15,19 +15,8 @@ import { DataSettings } from './DataSettings';
 import { AccountSettings } from './AccountSettings';
 import { ThemePicker } from './ThemePicker';
 
-export const SETTINGS_SECTIONS = [
-  { id: 'general', label: 'General' },
-  { id: 'account', label: 'Account & sync' },
-  { id: 'tasks', label: 'Tasks' },
-  { id: 'schedule', label: 'Schedule' },
-  { id: 'rituals', label: 'Rituals' },
-  { id: 'calendar', label: 'Calendar' },
-  { id: 'focus', label: 'Focus' },
-  { id: 'channels', label: 'Channels' },
-  { id: 'shortcuts', label: 'Shortcuts' },
-  { id: 'data', label: 'Your data' },
-] as const;
-export type SettingsSection = (typeof SETTINGS_SECTIONS)[number]['id'];
+export { SETTINGS_SECTIONS, type SettingsSection } from './sections';
+import { SETTINGS_SECTIONS, type SettingsSection } from './sections';
 
 // Monday first.
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0];

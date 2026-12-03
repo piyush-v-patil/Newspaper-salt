@@ -23,6 +23,7 @@ import {
   Sparkles,
   Sunrise,
   Sunset,
+  Settings as SettingsIcon,
   Target,
   type LucideIcon,
 } from 'lucide-react';
@@ -221,7 +222,10 @@ function NavBody() {
         ))}
         <BacklogFolders />
       </div>
-      <BackupReminder />
+      <div className="mt-auto flex flex-col gap-2 pt-3">
+        <BackupReminder />
+        <NavLink item={{ to: '/settings', label: 'Settings', icon: SettingsIcon }} />
+      </div>
     </nav>
   );
 }

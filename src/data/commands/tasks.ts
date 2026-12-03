@@ -391,7 +391,8 @@ export const mergeTasks = command(async (sourceId: Id, targetId: Id): Promise<vo
 
 /** Adds, changes or removes a task's counter. */
 export const setCounter = command((id: Id, counter: TaskCounter | null): Promise<void> =>
-  patchTask(id, { counter, edited: true }, counter ? 'Change counter' : 'Remove counter'),
+  // Removing a counter loses its count, so it says so with an Undo.
+  patchTask(id, { counter, edited: true }, counter ? 'Change counter' : 'Counter removed', counter === null),
 );
 
 /** Counts one up (or down). Counting is activity, so it keeps the task out of the archive. */

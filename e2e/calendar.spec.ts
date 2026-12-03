@@ -285,8 +285,9 @@ test('the calendar shows where you are in the day, with time already gone dimmed
   const dim = page.getByTestId('past-dim');
   const nowAt = () =>
     grid.evaluate((el) => (el.querySelector('[data-testid="now-label"]')!.getBoundingClientRect().top - el.getBoundingClientRect().top) / el.clientHeight);
-  // Opens with now at the top, a sliver of the morning above it, dimmed.
-  expect(await nowAt()).toBeLessThan(0.1);
+  // Opens with now at the golden section (38.2% down): some of the morning above, dimmed, more of the day below.
+  expect(await nowAt()).toBeGreaterThan(0.33);
+  expect(await nowAt()).toBeLessThan(0.43);
   await expect(dim).toHaveCSS('opacity', '1');
   await expect(page.getByRole('button', { name: 'Now', exact: true })).toHaveCount(0);
 
@@ -297,16 +298,16 @@ test('the calendar shows where you are in the day, with time already gone dimmed
   await page.getByRole('button', { name: 'Now', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Now', exact: true })).toHaveCount(0);
   await expect(dim).not.toHaveAttribute('data-revealed');
-  await expect.poll(nowAt).toBeLessThan(0.1);
+  await expect.poll(nowAt).toBeLessThan(0.43);
 
   // While following, the view keeps up with the clock.
   await page.clock.fastForward('02:00:00');
   await expect(page.getByTestId('now-label')).toHaveText('12:40');
-  await expect.poll(nowAt).toBeLessThan(0.1);
+  await expect.poll(nowAt).toBeLessThan(0.43);
 
   // Even late in the evening now reaches the top, with the end of the day below.
   await page.clock.fastForward('10:00:00');
   await expect(page.getByTestId('now-label')).toHaveText('22:40');
-  await expect.poll(nowAt).toBeLessThan(0.1);
+  await expect.poll(nowAt).toBeLessThan(0.43);
   await expect(page.getByText('End of day')).toBeVisible();
 });

@@ -1,5 +1,5 @@
 import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { ReferenceDataProvider, useProfile, useSettings } from '@/data/ReferenceData';
 import { NoRoomDialog } from '@/features/calendar/NoRoomDialog';
 import { FocusBar } from '@/features/focus/FocusBar';
@@ -36,7 +36,9 @@ export function Shell() {
   if (floating) {
     return (
       <ReferenceDataProvider>
-        <Outlet />
+        <Suspense fallback={null}>
+          <Outlet />
+        </Suspense>
       </ReferenceDataProvider>
     );
   }
@@ -97,7 +99,9 @@ function ShellBody() {
       <div className="relative flex min-h-0 flex-1">
         <LeftNav hidden={focusing || compactNav} />
         <main className="flex min-w-0 flex-1 flex-col">
-          <Outlet />
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
         </main>
         {!focusing && <RightPanel />}
         <FocusNudges />

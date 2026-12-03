@@ -143,3 +143,12 @@ test('the OLED theme is true black, and in dark mode the side menus dim when idl
   await page.clock.fastForward(70_000);
   await expect(html).not.toHaveAttribute('data-menus-idle');
 });
+
+test('Settings is always in the left menu, on every screen', async ({ page }) => {
+  for (const view of ['/week', '/backlog', '/highlights']) {
+    await page.goto(view);
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Settings' }).click();
+    await expect(page).toHaveURL(/\/settings/);
+    await expect(page.getByRole('heading', { name: 'General', level: 2 })).toBeVisible();
+  }
+});

@@ -56,14 +56,17 @@ const field = 'h-9 rounded-lg border border-line bg-surface px-2.5 text-[14px] o
 function Row({ item, onChange, onRemove }: { item: Commitment; onChange: (next: Commitment) => void; onRemove: () => void }) {
   return (
     <li data-testid="commitment" className="flex flex-col gap-2 rounded-xl border border-line p-3">
-      <div className="flex items-center gap-2">
-        <input
-          value={item.title}
-          aria-label="What"
-          placeholder="e.g. Team meeting"
-          onChange={(e) => onChange({ ...item, title: e.target.value })}
-          className={`${field} min-w-0 flex-1`}
-        />
+      <div className="flex items-end gap-2">
+        <label className="flex min-w-0 flex-1 flex-col gap-1 text-[12px] font-medium text-ink-2">
+          What
+          <input
+            value={item.title}
+            aria-label="What"
+            placeholder="e.g. Team meeting"
+            onChange={(e) => onChange({ ...item, title: e.target.value })}
+            className={`${field} min-w-0 font-normal`}
+          />
+        </label>
         <button type="button" aria-label={`Remove ${item.title || 'commitment'}`} onClick={onRemove} className="grid h-8 w-8 place-items-center rounded-md text-ink-3 hover:bg-hover hover:text-over">
           <X size={15} />
         </button>

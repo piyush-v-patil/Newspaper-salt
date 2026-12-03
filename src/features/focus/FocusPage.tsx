@@ -12,7 +12,7 @@ import { formatMinutes } from '@/domain/dates';
 import { formatElapsed } from '@/domain/time';
 import { CalendarPanel } from '@/features/calendar/CalendarPanel';
 import { ChannelTag } from '@/features/task/ChannelTag';
-import { NotesEditor } from '@/features/task/NotesEditor';
+import { LazyNotesEditor as NotesEditor } from '@/features/task/LazyNotesEditor';
 import { Subtasks } from '@/features/task/Subtasks';
 import { CounterEditor } from '@/features/task/CounterEditor';
 import { TitleField } from '@/features/task/TaskPage';

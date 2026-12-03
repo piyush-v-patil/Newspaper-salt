@@ -52,8 +52,8 @@ interface Origin {
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 const GUTTER = 44;
-/** How much of the past stays in view above the now line. */
-const PEEK_MIN = 20;
+/** Now sits at the golden section of the view: 38.2% of it shows what has gone, 61.8% what is left. */
+const NOW_AT = 1 - 0.618;
 const NEW_EVENT_SNAP = 15;
 
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -379,7 +379,7 @@ export function TimeGrid({ days, showHeader = false }: { days: Day[]; showHeader
 
   const showsToday = days.includes(current);
   // Where "now at the top" puts the view: now near the top edge, with a sliver of the past above it.
-  const nowTop = (el: HTMLElement) => Math.min(Math.max(0, minToPx(nowMinutes() - PEEK_MIN)), el.scrollHeight - el.clientHeight);
+  const nowTop = (el: HTMLElement) => Math.min(Math.max(0, minToPx(nowMinutes()) - el.clientHeight * NOW_AT), el.scrollHeight - el.clientHeight);
   // The view follows now as time passes, until the person scrolls away; then a Now button brings it back.
   const following = useRef(true);
   const programmatic = useRef(false);
@@ -390,7 +390,7 @@ export function TimeGrid({ days, showHeader = false }: { days: Day[]; showHeader
   useLayoutEffect(() => {
     const el = scroller.current;
     if (!el || !showsToday) return setTail(0);
-    const fit = () => setTail(Math.max(0, el.clientHeight - minToPx(PEEK_MIN) - 8));
+    const fit = () => setTail(Math.max(0, Math.round(el.clientHeight * (1 - NOW_AT)) - 8));
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(el);
@@ -579,7 +579,16 @@ export function TimeGrid({ days, showHeader = false }: { days: Day[]; showHeader
           Now
         </button>
       )}
-      <div ref={scroller} onScroll={onScroll} data-testid="time-grid" data-hold-still className="min-h-0 flex-1 overflow-y-auto">
+      <div
+        ref={scroller}
+        onScroll={onScroll}
+        tabIndex={0}
+        role="region"
+        aria-label="Calendar hours (scroll with the arrow keys)"
+        data-testid="time-grid"
+        data-hold-still
+        className="min-h-0 flex-1 overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+      >
         <div className="relative flex" style={{ height: minToPx(DAY_MIN) }}>
           <div className="relative shrink-0" style={{ width: GUTTER }} aria-hidden>
             {Array.from({ length: 23 }, (_, i) => i + 1).map((hour) => (
@@ -595,8 +604,9 @@ export function TimeGrid({ days, showHeader = false }: { days: Day[]; showHeader
             {showsToday && (
               <span
                 data-testid="now-label"
-                className="tabular absolute right-1 z-10 -translate-y-1/2 whitespace-nowrap rounded bg-over px-1 py-px text-[9.5px] font-semibold text-white"
-                style={{ top: minToPx(nowMin) }}
+                className="tabular absolute right-1 z-10 -translate-y-1/2 whitespace-nowrap rounded px-1 py-px text-[9.5px] font-semibold text-white"
+                // A deeper red than the line, so white text on it is readable in every theme.
+                style={{ top: minToPx(nowMin), background: 'color-mix(in srgb, var(--over) 68%, black)' }}
               >
                 {/* Just the time, without AM/PM, so it fits beside the hours. */}
                 {formatClock(nowMin, settings.timeFormat).replace(/\s?[AP]M$/, '')}

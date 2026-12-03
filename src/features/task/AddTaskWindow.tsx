@@ -266,7 +266,7 @@ function AddTaskForm({ lists, initialDay, folderId, onDone, menuOpenRef }: FormP
         {parent && (
           <p className="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-ink-2">
             <CornerDownRight size={13} /> Subtask of <span className="font-medium text-ink">{parent.title}</span>
-            <button type="button" aria-label="Add as its own task instead" onClick={() => setParentId(null)} className="grid h-4 w-4 place-items-center rounded text-ink-3 hover:text-ink">
+            <button type="button" aria-label="Add as its own task instead" onClick={() => setParentId(null)} className="grid h-6 w-6 place-items-center rounded text-ink-3 hover:text-ink">
               <X size={12} />
             </button>
           </p>
@@ -279,7 +279,7 @@ function AddTaskForm({ lists, initialDay, folderId, onDone, menuOpenRef }: FormP
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-3 pb-3">
         <p className="flex min-w-0 items-center gap-2 text-[12.5px] text-ink-3">
-          <span className="rounded bg-accent px-1.5 py-0.5 text-[10.5px] font-semibold tracking-wide text-white">TIP</span>
+          <span className="rounded bg-accent-soft px-1.5 py-0.5 text-[10.5px] font-semibold tracking-wide text-accent">TIP</span>
           <span className="truncate">{tip}</span>
         </p>
         <div className="flex flex-wrap items-center gap-0.5">

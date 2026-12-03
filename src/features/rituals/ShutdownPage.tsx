@@ -213,10 +213,10 @@ export function ShutdownPage() {
                 </button>
                 <span className={`min-w-0 flex-1 truncate ${star ? 'font-medium' : ''}`}>{t.title}</span>
                 <span className="flex opacity-0 focus-within:opacity-100 group-hover:opacity-100">
-                  <button type="button" aria-label={`Move ${t.title} up`} disabled={i === 0} onClick={() => move(t.id, -1)} className="grid h-5 w-5 place-items-center rounded text-ink-3 hover:text-ink disabled:opacity-30">
+                  <button type="button" aria-label={`Move ${t.title} up`} disabled={i === 0} onClick={() => move(t.id, -1)} className="grid h-6 w-6 place-items-center rounded text-ink-3 hover:text-ink disabled:opacity-30">
                     <ChevronUp size={13} />
                   </button>
-                  <button type="button" aria-label={`Move ${t.title} down`} disabled={i === picked.length - 1} onClick={() => move(t.id, 1)} className="grid h-5 w-5 place-items-center rounded text-ink-3 hover:text-ink disabled:opacity-30">
+                  <button type="button" aria-label={`Move ${t.title} down`} disabled={i === picked.length - 1} onClick={() => move(t.id, 1)} className="grid h-6 w-6 place-items-center rounded text-ink-3 hover:text-ink disabled:opacity-30">
                     <ChevronDown size={13} />
                   </button>
                 </span>
@@ -224,7 +224,7 @@ export function ShutdownPage() {
                   type="button"
                   aria-label={`Remove ${t.title} from highlights`}
                   onClick={() => setHighlights((ids) => ids.filter((id) => id !== t.id))}
-                  className="grid h-5 w-5 place-items-center rounded text-ink-3 opacity-0 hover:text-over focus-visible:opacity-100 group-hover:opacity-100"
+                  className="grid h-6 w-6 place-items-center rounded text-ink-3 opacity-0 hover:text-over focus-visible:opacity-100 group-hover:opacity-100"
                 >
                   <X size={13} />
                 </button>

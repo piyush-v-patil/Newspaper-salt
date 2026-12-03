@@ -30,9 +30,9 @@ export function Chip({ icon: Icon, label, name, active = false, color, plain = f
                   active ? 'border-line-strong text-ink' : 'border-line text-ink-2'
                 }`
           }
-          style={color ? { color } : undefined}
         >
-          <Icon size={plain ? 15 : 13} />
+          {/* Only the icon takes the colour (a channel's, say); the words stay readable. */}
+          <Icon size={plain ? 15 : 13} style={color ? { color } : undefined} />
           {label && <span className="tabular max-w-[140px] truncate">{label}</span>}
         </button>
       </PopoverTrigger>
