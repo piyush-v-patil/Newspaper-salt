@@ -1,4 +1,4 @@
-import { Pencil, Plus, Timer, X } from 'lucide-react';
+import { Pencil, Plus, X } from 'lucide-react';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { addTimeEntry, deleteTimeEntry, setActualForDay, updateTimeEntry } from '@/data/commands/timer';
@@ -7,9 +7,9 @@ import { useSettings } from '@/data/ReferenceData';
 import type { Id, Task, TimeEntry } from '@/data/types';
 import { now, today } from '@/domain/clock';
 import { formatClock, formatMinutes, fromDay, toDay, type Day } from '@/domain/dates';
-import { msToMinutes } from '@/domain/time';
+import { formatHms, msToMinutes } from '@/domain/time';
 import { useTaskTime } from '@/features/focus/useTaskTime';
-import { Chip } from './Chip';
+import { PopoverContent, PopoverRoot, PopoverTrigger } from '@/ui/Popover';
 import { TimePicker } from './pickers/pickers';
 
 const minuteOfDay = (ms: number) => new Date(ms).getHours() * 60 + new Date(ms).getMinutes();
@@ -110,22 +110,38 @@ function EntryRow({ entry, subtaskTitle }: { entry: TimeEntry; subtaskTitle?: st
   );
 }
 
-/** Tracked time on the task page: the total, a way to type today's figure, and the entries behind it. */
-export function ActualChip({ task }: { task: Task }) {
+/** Tracked time on the task page: the ACTUAL figure beside the title, which opens a way to type today's figure and the entries behind it. */
+export function ActualFigure({ task }: { task: Task }) {
   const time = useTaskTime(task.id);
+  const [open, setOpen] = useState(false);
+  return (
+    <PopoverRoot open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button type="button" aria-label="Actual time" title="Tracked time: edit, log by hand, see history" className="group/actual flex flex-col items-end rounded-md px-1 -mx-1 hover:bg-hover">
+          <span className="text-[10px] font-medium uppercase tracking-wider text-ink-3 group-hover/actual:text-ink-2">Actual</span>
+          <span data-testid="task-actual" className={`tabular text-[20px] leading-tight ${time.running ? 'text-done' : 'text-ink-2'}`}>
+            {time.running ? formatHms(time.totalMs) : formatMinutes(msToMinutes(time.totalMs))}
+          </span>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent label="Actual time">
+        <ActualHistory task={task} close={() => setOpen(false)} />
+      </PopoverContent>
+    </PopoverRoot>
+  );
+}
+
+function ActualHistory({ task, close }: { task: Task; close: () => void }) {
   const entries = useTimeEntries(task.id);
   const running = useRunningTimer();
   const subtasks = useSubtasks([task.id]).get(task.id) ?? [];
   const subtaskTitles = new Map<Id, string>(subtasks.map((s) => [s.id, s.title]));
   const [logging, setLogging] = useState(false);
   const finished = entries.filter((e) => e.end !== null && e.id !== running?.entryId);
-  const totalMin = msToMinutes(time.totalMs);
   const end = now();
 
   return (
-    <Chip icon={Timer} name="Actual time" active={totalMin > 0 || time.running} label={totalMin > 0 || time.running ? `${formatMinutes(totalMin)} actual` : 'Actual'}>
-      {(close) => (
-        <div className="w-[300px]">
+    <div className="w-[300px]">
           <TimePicker
             value={0}
             clearLabel="Clear today"
@@ -158,8 +174,6 @@ export function ActualChip({ task }: { task: Task }) {
               ))}
             </ul>
           </div>
-        </div>
-      )}
-    </Chip>
+    </div>
   );
 }

@@ -112,7 +112,7 @@ test('actual time can be typed in, and the workload counter can show actual agai
   await dialog.getByRole('button', { name: 'Actual time' }).click();
   await expect(page.getByText('History')).toBeVisible();
   await page.getByRole('button', { name: 'Delete entry' }).click({ force: true });
-  await expect(dialog.getByRole('button', { name: 'Actual time' })).toHaveText('Actual');
+  await expect(dialog.getByTestId('task-actual')).toHaveText('0:00');
 });
 
 test('K takes a break, and ending it resumes the timer', async ({ page }) => {

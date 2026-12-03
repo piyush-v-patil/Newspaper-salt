@@ -5,7 +5,6 @@ import { Copy, Ellipsis, Layers, Merge, Pause, Play, Repeat, Tally5, Trash2, X }
 import { toggleTaskTimer } from '@/features/focus/actions';
 import { useTaskTime } from '@/features/focus/useTaskTime';
 import { formatMinutes } from '@/domain/dates';
-import { formatHms, msToMinutes } from '@/domain/time';
 import { CounterEditor } from './CounterEditor';
 import { toggleParallelTimer } from '@/data/commands/timer';
 import { useEffect, useRef, useState } from 'react';
@@ -24,7 +23,7 @@ import {
 import { useParallelTimers, useRunningTimer, useSubtasks, useTask } from '@/data/queries';
 import type { Task } from '@/data/types';
 import { CheckCircle } from '@/ui/CheckCircle';
-import { ActualChip } from './ActualChip';
+import { ActualFigure } from './ActualChip';
 import { NotesEditor } from './NotesEditor';
 import { MergeDialog } from './MergeDialog';
 import { RepeatDialog } from './RepeatDialog';
@@ -75,16 +74,12 @@ function TimerSummary({ task }: { task: Task }) {
   const time = useTaskTime(task.id);
   return (
     <div className="flex shrink-0 items-start gap-4 pt-0.5">
-      <span className="flex flex-col items-end">
-        <span className="text-[10px] font-medium uppercase tracking-wider text-ink-3">Actual</span>
-        <span data-testid="task-actual" className={`tabular text-[20px] leading-tight ${time.running ? 'text-done' : 'text-ink-2'}`}>
-          {time.running ? formatHms(time.totalMs) : formatMinutes(msToMinutes(time.totalMs))}
-        </span>
-      </span>
+      <ActualFigure task={task} />
       <span className="flex flex-col items-end">
         <span className="text-[10px] font-medium uppercase tracking-wider text-ink-3">Planned</span>
         <span className="tabular text-[20px] leading-tight text-ink-2">{task.plannedMin === null ? '--:--' : formatMinutes(task.plannedMin)}</span>
       </span>
+      {task.completedAt === null && (
       <button
         type="button"
         onClick={() => void toggleTaskTimer(task.id)}
@@ -94,6 +89,7 @@ function TimerSummary({ task }: { task: Task }) {
       >
         {time.running ? <Pause size={13} /> : <Play size={13} />} {time.running ? 'Stop' : 'Start'}
       </button>
+      )}
     </div>
   );
 }
@@ -126,7 +122,6 @@ function TaskPageBody({ task, onClose, onOpen }: { task: Task; onClose: () => vo
           onPriority={(p) => void setDailyPriority(task.id, p)}
           due={{ value: task.dueDay ?? null, onPick: (day) => void setDueDay(task.id, day) }}
           />
-          <ActualChip task={task} />
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <Menu.Root>
@@ -186,7 +181,7 @@ function TaskPageBody({ task, onClose, onOpen }: { task: Task; onClose: () => vo
             />
           </span>
           <TitleField task={task} />
-          {!done && <TimerSummary task={task} />}
+          <TimerSummary task={task} />
         </div>
         <CounterEditor task={task} />
         <section aria-label="Subtasks" className="pl-[26px]">

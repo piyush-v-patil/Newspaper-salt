@@ -29,7 +29,7 @@ test('a task can count things, like job applications, from its card, the keyboar
 
   // The + on the card, and + on the keyboard while hovering.
   await expect(pill).toHaveText('1/3');
-  await pill.getByRole('button', { name: 'Count one more for Apply to jobs' }).click();
+  await card(page, 'Apply to jobs').getByRole('button', { name: 'Count one more for Apply to jobs' }).click();
   await expect(pill).toHaveText('2/3');
   await card(page, 'Apply to jobs').hover();
   await page.keyboard.press('+');

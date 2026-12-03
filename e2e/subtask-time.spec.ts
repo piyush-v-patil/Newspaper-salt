@@ -48,5 +48,5 @@ test('a subtask can be timed and given its own estimate; tracked time can be edi
   await history.getByRole('button', { name: 'Log' }).click();
   await expect(history.getByRole('listitem')).toHaveCount(2);
   await page.keyboard.press('Escape');
-  await expect(taskPage.getByRole('button', { name: 'Actual time' })).toHaveText('1:15 actual');
+  await expect(taskPage.getByTestId('task-actual')).toHaveText('1:15');
 });
