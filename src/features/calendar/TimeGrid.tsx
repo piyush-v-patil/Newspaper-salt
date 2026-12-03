@@ -52,6 +52,8 @@ interface Origin {
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 const GUTTER = 44;
+/** How much of the past stays in view above the now line. */
+const PEEK_MIN = 20;
 const NEW_EVENT_SNAP = 15;
 
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -375,23 +377,76 @@ export function TimeGrid({ days, showHeader = false }: { days: Day[]; showHeader
     return () => clearInterval(timer);
   }, []);
 
-  // With today in view, open with now a quarter of the way down: a little of what has gone, mostly what is left.
-  // Otherwise open on the start of the working day.
+  const showsToday = days.includes(current);
+  // Where "now at the top" puts the view: now near the top edge, with a sliver of the past above it.
+  const nowTop = (el: HTMLElement) => Math.min(Math.max(0, minToPx(nowMinutes() - PEEK_MIN)), el.scrollHeight - el.clientHeight);
+  // The view follows now as time passes, until the person scrolls away; then a Now button brings it back.
+  const following = useRef(true);
+  const programmatic = useRef(false);
+  const [awayFromNow, setAwayFromNow] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  // Room after midnight, so now can reach the top at any hour.
+  const [tail, setTail] = useState(0);
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (!el || !showsToday) return setTail(0);
+    const fit = () => setTail(Math.max(0, el.clientHeight - minToPx(PEEK_MIN) - 8));
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showsToday]);
+  const scrollTo = (top: number, smooth = false) => {
+    const el = scroller.current;
+    if (!el) return;
+    programmatic.current = true;
+    el.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+  };
+  const goToNow = (smooth = false) => {
+    const el = scroller.current;
+    if (!el) return;
+    following.current = true;
+    setAwayFromNow(false);
+    setRevealed(false);
+    scrollTo(nowTop(el), smooth);
+  };
+
+  // With today in view, open on now; otherwise on the start of the working day.
   const firstDay = days[0];
   useLayoutEffect(() => {
     const el = scroller.current;
     if (!el) return;
-    if (days.includes(current)) el.scrollTo({ top: Math.max(0, minToPx(nowMinutes()) - el.clientHeight / 4) });
-    else el.scrollTo({ top: Math.max(0, minToPx(workingWindow(settings, firstDay).startMin - 30)) });
+    if (showsToday) goToNow();
+    else scrollTo(Math.max(0, minToPx(workingWindow(settings, firstDay).startMin - 30)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firstDay, days.length]);
 
-  const showsToday = days.includes(current);
-  // Scrolled up so that now sits below the middle: the person is looking back, so the past is shown plainly.
-  const [revealed, setRevealed] = useState(false);
+  // Keep up with the clock while following.
+  useEffect(() => {
+    if (showsToday && following.current) goToNow(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nowMin]);
+  // Once the room after midnight is in place, settle on now again.
+  useLayoutEffect(() => {
+    if (showsToday && following.current) goToNow();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tail]);
+
   const onScroll = () => {
     const el = scroller.current;
-    if (el) setRevealed(el.scrollTop < minToPx(nowMinutes()) - el.clientHeight * 0.55);
+    if (!el) return;
+    const home = nowTop(el);
+    // Scrolled up past now: the person is looking back, so the past is shown plainly.
+    setRevealed(showsToday && el.scrollTop < home - 40);
+    if (programmatic.current) {
+      // Smooth scrolls report several positions; the move is ours until it arrives.
+      if (Math.abs(el.scrollTop - home) < 4 || !showsToday) programmatic.current = false;
+      return;
+    }
+    const away = showsToday && Math.abs(el.scrollTop - home) > 24;
+    following.current = !away;
+    setAwayFromNow(away);
   };
 
   const blocks: Block[] = useMemo(() => {
@@ -514,6 +569,16 @@ export function TimeGrid({ days, showHeader = false }: { days: Day[]; showHeader
           ))}
         </div>
       )}
+      <div className="relative flex min-h-0 flex-1 flex-col">
+      {showsToday && awayFromNow && (
+        <button
+          type="button"
+          onClick={() => goToNow(true)}
+          className="absolute left-1/2 top-2 z-20 -translate-x-1/2 rounded-full border border-line bg-surface px-3 py-1 text-[12px] font-medium text-ink-2 shadow-pop hover:text-ink"
+        >
+          Now
+        </button>
+      )}
       <div ref={scroller} onScroll={onScroll} data-testid="time-grid" data-hold-still className="min-h-0 flex-1 overflow-y-auto">
         <div className="relative flex" style={{ height: minToPx(DAY_MIN) }}>
           <div className="relative shrink-0" style={{ width: GUTTER }} aria-hidden>
@@ -555,6 +620,12 @@ export function TimeGrid({ days, showHeader = false }: { days: Day[]; showHeader
             />
           ))}
         </div>
+        {tail > 0 && (
+          <div aria-hidden className="flex border-t border-line" style={{ height: tail, paddingLeft: GUTTER }}>
+            <span className="px-2 pt-1.5 text-[11px] text-ink-3">End of day</span>
+          </div>
+        )}
+      </div>
       </div>
     </div>
   );

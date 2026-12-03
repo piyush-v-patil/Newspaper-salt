@@ -279,24 +279,34 @@ test('an event can repeat monthly, a change can go to every later occurrence, an
 });
 
 test('the calendar shows where you are in the day, with time already gone dimmed until you scroll back', async ({ page }) => {
-  await openAt(page, '15:40');
-  await expect(page.getByTestId('now-label')).toHaveText('15:40');
+  await openAt(page, '10:40');
+  await expect(page.getByTestId('now-label')).toHaveText('10:40');
   const grid = page.getByTestId('time-grid');
   const dim = page.getByTestId('past-dim');
-  // Opens with now a quarter of the way down, and the morning dimmed.
-  const now = await grid.evaluate((el) => {
-    const label = el.querySelector('[data-testid="now-label"]')!.getBoundingClientRect();
-    const box = el.getBoundingClientRect();
-    return (label.top - box.top) / box.height;
-  });
-  expect(now).toBeGreaterThan(0.15);
-  expect(now).toBeLessThan(0.5);
+  const nowAt = () =>
+    grid.evaluate((el) => (el.querySelector('[data-testid="now-label"]')!.getBoundingClientRect().top - el.getBoundingClientRect().top) / el.clientHeight);
+  // Opens with now at the top, a sliver of the morning above it, dimmed.
+  expect(await nowAt()).toBeLessThan(0.1);
   await expect(dim).toHaveCSS('opacity', '1');
+  await expect(page.getByRole('button', { name: 'Now', exact: true })).toHaveCount(0);
 
-  // Scrolling up to look back lifts it; back down, it returns.
+  // Scrolling up to look back lifts the dimming and offers a way back to now.
   await grid.evaluate((el) => el.scrollTo({ top: 0 }));
   await expect(dim).toHaveAttribute('data-revealed', 'true');
   await expect(dim).toHaveCSS('opacity', '0');
-  await grid.evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
+  await page.getByRole('button', { name: 'Now', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Now', exact: true })).toHaveCount(0);
   await expect(dim).not.toHaveAttribute('data-revealed');
+  await expect.poll(nowAt).toBeLessThan(0.1);
+
+  // While following, the view keeps up with the clock.
+  await page.clock.fastForward('02:00:00');
+  await expect(page.getByTestId('now-label')).toHaveText('12:40');
+  await expect.poll(nowAt).toBeLessThan(0.1);
+
+  // Even late in the evening now reaches the top, with the end of the day below.
+  await page.clock.fastForward('10:00:00');
+  await expect(page.getByTestId('now-label')).toHaveText('22:40');
+  await expect.poll(nowAt).toBeLessThan(0.1);
+  await expect(page.getByText('End of day')).toBeVisible();
 });
