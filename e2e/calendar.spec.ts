@@ -176,7 +176,11 @@ test('the calendar view shows the week with the day’s tasks beside it', async 
   // The task now belongs to Thursday, so it has left today's panel.
   await expect(page.getByTestId('task')).toHaveCount(0);
 
+  // Let the drop finish settling before the next click.
+  await page.mouse.move(10, 10);
+  await page.waitForTimeout(300);
   await page.getByRole('button', { name: 'Day', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Day', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-cal-day]')).toHaveCount(1);
 });
 
