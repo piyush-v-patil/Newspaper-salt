@@ -88,6 +88,8 @@ test('a repeating task can go on the calendar at roughly a time, and how often i
   await existing.getByRole('button', { name: /Change how often/ }).click();
   await existing.getByRole('radio', { name: 'Weekdays' }).click();
   await existing.getByLabel('At roughly', { exact: true }).last().fill('06:30');
+  // The new time has registered before the change is made.
+  await expect(existing).toContainText('Weekdays at about 06:30');
   await existing.getByRole('button', { name: 'Change', exact: true }).click();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
