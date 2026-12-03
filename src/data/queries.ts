@@ -284,3 +284,13 @@ export function useParallelTimers(): ParallelTimer[] {
   const row = useLiveQuery(() => db.meta.get('parallel'), []);
   return (row?.value as ParallelTimer[] | undefined) ?? [];
 }
+
+/** Whether any work happened on a day: time tracked, or a task finished. */
+export function useDidWork(day: Day): boolean | undefined {
+  return useLiveQuery(async () => {
+    const start = new Date(`${day}T00:00:00`).getTime();
+    const end = start + 24 * 3600_000;
+    if ((await db.timeEntries.where('start').between(start, end).count()) > 0) return true;
+    return (await db.tasks.where('state').equals('active').filter((t) => t.completedDay === day && t.kind === 'task').count()) > 0;
+  }, [day]);
+}

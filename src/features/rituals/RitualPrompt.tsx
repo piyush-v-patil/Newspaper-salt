@@ -7,6 +7,7 @@ import { useRunningTimer } from '@/data/queries';
 import { useProfile, useSettings } from '@/data/ReferenceData';
 import { ritualToOffer } from '@/domain/rituals';
 import { useRitualStatus, useSnoozes, useWeeklyStatus } from './ritualStatus';
+import { useVisit } from './visit';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -56,6 +57,8 @@ export function RitualPrompt() {
   const snoozes = useSnoozes();
   const running = useRunningTimer();
   const nowMs = useNow(20_000);
+  // After a welcome back, nothing else pops up this visit; the menu still shows what is due.
+  const quietVisit = useVisit((s) => s.quiet);
   const immersive = useRouterState({ select: (s) => /^\/(focus|plan|shutdown|weekly|welcome|setup)/.test(s.location.pathname) });
 
   const planDue = settings.autoPlanning && status.plan === 'due' && nowMs >= snoozes.planSnoozedUntil && snoozes.planSkippedFor !== status.planDay;
@@ -70,7 +73,7 @@ export function RitualPrompt() {
   // Close the day first; then look back at the week, set it up, and plan the day.
   const daily = ritualToOffer(planDue, shutdownDue);
   const offer: Offer | null =
-    profile.onboardingCompletedAt === null || immersive || running
+    profile.onboardingCompletedAt === null || immersive || running || quietVisit
       ? null
       : daily === 'shutdown'
         ? 'shutdown'
@@ -96,7 +99,9 @@ export function RitualPrompt() {
 
   // If the app is in the background when a ritual comes due, say so outside it too.
   useEffect(() => {
-    if (offer) notifyIfAway(COPY[offer].title, COPY[offer].body);
+    // Planning has its own once-a-day morning notification.
+    if (offer && !(offer === 'plan' && (settings.morningNotification ?? true))) notifyIfAway(COPY[offer].title, COPY[offer].body);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [offer]);
   const greeting = `${profile.name ? `${greet(nowMs)}, ${profile.name}` : greet(nowMs)}.`;
 

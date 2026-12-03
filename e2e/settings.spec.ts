@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, setProfile, setSettings, test, addTasks } from './fixtures';
+import { expect, setProfile, setSettings, test, addTasks, closeWelcomeBack } from './fixtures';
 
 async function openAt(page: Page, dateTime: string) {
   await page.clock.install({ time: new Date(dateTime) });
@@ -132,6 +132,9 @@ test('the weekly rituals are offered at their set times', async ({ page }) => {
 
   // Friday afternoon brings the review.
   await page.clock.setSystemTime(new Date('2026-11-20T15:05:00'));
+  await page.reload();
+  // Away four days: a welcome back first, and the prompts wait for the next visit.
+  await closeWelcomeBack(page);
   await page.reload();
   await expect(prompt).toContainText('Time to review the week');
   await prompt.getByRole('button', { name: 'Not today' }).click();

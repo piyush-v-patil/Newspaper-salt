@@ -409,3 +409,25 @@ export const updateCounter = command(async (id: Id, patch: Partial<Pick<TaskCoun
   if (!task.counter) return;
   return patchTask(id, { counter: { ...task.counter, ...patch }, edited: true }, 'Change counter');
 });
+
+/** Sends several tasks to the backlog at once (the welcome-back card's "Move all to backlog"). One undo brings them all back. */
+export const moveTasksToBacklog = command(async (ids: Id[]): Promise<void> => {
+  if (ids.length === 0) return;
+  await withSnapshot(
+    ids.length === 1 ? 'Moved to backlog' : `${ids.length} tasks moved to backlog`,
+    { taskIds: ids },
+    async () => {
+      let keys = await orderKeysFor(BACKLOG);
+      const current = today();
+      const time = nowMinutes();
+      for (const id of ids) {
+        const order = keyAtEdge(keys, 'bottom');
+        keys = [...keys, order];
+        await db.tasks.update(id, { day: BACKLOG, order, rolloverDays: 0, backlogFolderId: null, updatedAt: now() });
+        const upcoming = (await db.sessions.where('taskId').equals(id).toArray()).filter((s) => s.day > current || (s.day === current && s.endMin > time));
+        await db.sessions.bulkDelete(upcoming.map((s) => s.id));
+      }
+    },
+    true,
+  );
+});

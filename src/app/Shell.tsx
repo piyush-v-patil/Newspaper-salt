@@ -1,5 +1,5 @@
 import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ReferenceDataProvider, useProfile, useSettings } from '@/data/ReferenceData';
 import { NoRoomDialog } from '@/features/calendar/NoRoomDialog';
 import { FocusBar } from '@/features/focus/FocusBar';
@@ -7,6 +7,10 @@ import { FocusNudges } from '@/features/focus/FocusNudges';
 import { ShortcutSheet } from '@/features/help/ShortcutSheet';
 import { CommandPalette } from '@/features/palette/CommandPalette';
 import { RitualPrompt } from '@/features/rituals/RitualPrompt';
+import { WelcomeBack } from '@/features/rituals/WelcomeBack';
+import { useMorningNudge } from '@/features/rituals/useMorningNudge';
+import { noteActive } from '@/features/rituals/visit';
+import { today } from '@/domain/clock';
 import { AddTaskWindow } from '@/features/task/AddTaskWindow';
 import { TaskDndRoot } from '@/features/task/TaskDnd';
 import { TaskPage } from '@/features/task/TaskPage';
@@ -45,9 +49,30 @@ export function Shell() {
   );
 }
 
+/** Notes when the person comes back to the app: the window shown or focused, or a click or key press. */
+function useAttention() {
+  useEffect(() => {
+    let lastNoted = 0;
+    const note = () => {
+      if (document.hidden || Date.now() - lastNoted < 30_000) return;
+      lastNoted = Date.now();
+      noteActive(today());
+    };
+    const events = ['focus', 'visibilitychange', 'pointerdown', 'keydown'] as const;
+    for (const name of events) (name === 'visibilitychange' ? document : window).addEventListener(name, note);
+    return () => {
+      for (const name of events) (name === 'visibilitychange' ? document : window).removeEventListener(name, note);
+    };
+  }, []);
+}
+
 function ShellBody() {
+  // Before anything renders: has the app been away long enough to say welcome back?
+  useState(() => !document.hidden && noteActive(today()));
+  useAttention();
   useTheme();
   useAutoBackup();
+  useMorningNudge();
   useIdleDim(useSettings().dimIdleMenus ?? true);
   useSync();
   useGlobalShortcuts();
@@ -84,6 +109,7 @@ function ShellBody() {
       <TaskPage />
       <NoRoomDialog />
       <RitualPrompt />
+      <WelcomeBack />
       <CommandPalette />
       <ShortcutSheet />
       <Celebration />

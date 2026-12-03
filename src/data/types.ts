@@ -219,6 +219,8 @@ export interface Settings {
   darkTheme: string;
   /** Dark mode: fade the side menus after a minute idle, against OLED burn-in. */
   dimIdleMenus?: boolean;
+  /** A system notification at planning time on workdays, if the day isn't planned yet. */
+  morningNotification?: boolean;
   timeFormat: '12h' | '24h';
   weekStartsOn: 0 | 1;
   defaultView: DefaultView;

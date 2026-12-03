@@ -85,3 +85,13 @@ export async function addTasksVia(page: Page, row: Locator, ...titles: string[])
 export async function addTasks(page: Page, ...titles: string[]) {
   await addTasksVia(page, page.getByLabel(/^Add task to/).first(), ...titles);
 }
+
+/** After a jump of days, the app says welcome back first; close it as someone would. */
+export async function closeWelcomeBack(page: Page) {
+  const welcome = page.getByRole('dialog', { name: /Welcome back/ });
+  await expect(welcome).toBeVisible();
+  const keep = welcome.getByRole('button', { name: 'Keep on today' });
+  if (await keep.isVisible()) await keep.click();
+  await welcome.getByRole('button', { name: /^(Close|Not now)$/ }).click();
+  await expect(welcome).toHaveCount(0);
+}

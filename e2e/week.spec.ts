@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, setProfile, test, addTasks } from './fixtures';
+import { expect, setProfile, test, addTasks, closeWelcomeBack } from './fixtures';
 
 async function openAt(page: Page, dateTime: string) {
   await page.clock.install({ time: new Date(dateTime) });
@@ -125,6 +125,7 @@ test('weekly planning sets objectives and records a plan; weekly review reports 
   await page.clock.setSystemTime(new Date('2026-11-20T15:30:00'));
   await page.goto('/');
   await expect(nav).toBeVisible();
+  await closeWelcomeBack(page);
   const weeklyReview = nav.getByRole('link', { name: /Review/ });
   await expect(weeklyReview).toContainText('Start');
   await weeklyReview.click();

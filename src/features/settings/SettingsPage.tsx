@@ -243,6 +243,41 @@ function Schedule() {
   );
 }
 
+/** A notification at planning time on workdays. On the web, the browser has to allow notifications first. */
+function MorningNotification() {
+  const settings = useSettings();
+  const on = settings.morningNotification ?? true;
+  const [permission, setPermission] = useState(() => (platform.kind === 'web' && typeof Notification !== 'undefined' ? Notification.permission : 'granted'));
+  const ask = () => void Notification.requestPermission().then(setPermission);
+  return (
+    <Row
+      label="Morning notification"
+      description={
+        <>
+          At your planning time on workdays, if the day isn’t planned yet. Once a day at most.
+          {on && permission === 'denied' && ' This browser has blocked notifications for this site; allow them in its site settings.'}
+        </>
+      }
+      htmlFor="setting-morning"
+    >
+      {on && permission === 'default' && (
+        <button type="button" onClick={ask} className="h-8 rounded-md border border-line px-3 text-[13px] hover:bg-hover">
+          Allow notifications
+        </button>
+      )}
+      <Toggle
+        id="setting-morning"
+        label="Morning notification"
+        checked={on}
+        onChange={(next) => {
+          set({ morningNotification: next });
+          if (next && permission === 'default') ask();
+        }}
+      />
+    </Row>
+  );
+}
+
 function Rituals() {
   const settings = useSettings();
   const message = settings.endOfDayMessage;
@@ -255,6 +290,7 @@ function Rituals() {
         <Row label="Offer to plan at that time" htmlFor="setting-auto-plan">
           <Toggle id="setting-auto-plan" label="Offer to plan" checked={settings.autoPlanning} onChange={(autoPlanning) => set({ autoPlanning })} />
         </Row>
+        <MorningNotification />
         <Row label="End with a written plan" description="The last step of planning, where you read the plan back and note obstacles." htmlFor="setting-plan-summary">
           <Toggle id="setting-plan-summary" label="End with a written plan" checked={settings.planSummaryStep} onChange={(planSummaryStep) => set({ planSummaryStep })} />
         </Row>

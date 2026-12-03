@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { useNow } from '@/app/useNow';
 import { useToday } from '@/app/useToday';
 import { workingWindow } from '@/data/commands/sessions';
-import { useDayRecord, useWeekRecord } from '@/data/queries';
+import { useDayRecord, useDidWork, useWeekRecord } from '@/data/queries';
 import { useProfile, useSettings } from '@/data/ReferenceData';
 import { nowMinutes } from '@/domain/clock';
 import { fromDay, shiftDay, weekdayOf, type Day } from '@/domain/dates';
@@ -46,12 +46,22 @@ export function useRitualStatus(): { plan: RitualState; shutdown: RitualState; p
   const minute = nowMinutes();
   const shutdownMin = todayRecord?.shutdownMin ?? (workingWindow(settings, today).endMin || 17 * 60);
 
-  const plan: RitualState = !planRecord ? null : planRecord.planStatus === 'done' ? 'done' : isPlanningDue(minute, settings.planningMin, planRecord.planStatus) ? 'due' : null;
+  const workedToday = useDidWork(today);
+  // Once the workday is over, today is not worth planning any more.
+  const dayOver = planDay === today && minute >= shutdownMin;
+  const plan: RitualState = !planRecord
+    ? null
+    : planRecord.planStatus === 'done'
+      ? 'done'
+      : !dayOver && isPlanningDue(minute, settings.planningMin, planRecord.planStatus)
+        ? 'due'
+        : null;
+  // Shutdown is only worth offering on a day some work happened.
   const shutdown: RitualState = !todayRecord
     ? null
     : todayRecord.shutdownStatus === 'done'
       ? 'done'
-      : isShutdownDue(minute, shutdownMin, todayRecord.shutdownStatus)
+      : workedToday && isShutdownDue(minute, shutdownMin, todayRecord.shutdownStatus)
         ? 'due'
         : null;
   return { plan, shutdown, planDay, today };
