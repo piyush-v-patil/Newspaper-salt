@@ -165,6 +165,10 @@ interface ColumnProps {
   day: Day;
   blocks: Block[];
   isToday: boolean;
+  /** A day that is already over. */
+  isPast: boolean;
+  /** The person scrolled up to look back, so elapsed time is shown at full strength. */
+  revealed: boolean;
   nowMin: number;
   drawing: DragState | null;
   editingId: string | null;
@@ -173,7 +177,7 @@ interface ColumnProps {
   onEmptyPointerDown: (e: React.PointerEvent, day: Day) => void;
 }
 
-function DayColumn({ day, blocks, isToday, nowMin, drawing, editingId, onEdit, onBlockPointerDown, onEmptyPointerDown }: ColumnProps) {
+function DayColumn({ day, blocks, isToday, isPast, revealed, nowMin, drawing, editingId, onEdit, onBlockPointerDown, onEmptyPointerDown }: ColumnProps) {
   // Re-render when zooming; the pixel helpers read the same value.
   const hourPx = useUi((s) => s.hourPx);
   const settings = useSettings();
@@ -190,7 +194,7 @@ function DayColumn({ day, blocks, isToday, nowMin, drawing, editingId, onEdit, o
       ref={setNodeRef}
       data-cal-day={day}
       onPointerDown={(e) => onEmptyPointerDown(e, day)}
-      className="relative min-w-0 flex-1 border-l border-line"
+      className={`${isPast ? 'past-col ' : ''}relative min-w-0 flex-1 border-l border-line`}
       style={{
         height: minToPx(DAY_MIN),
         backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${hourPx - 1}px, var(--line) ${hourPx - 1}px, var(--line) ${hourPx}px)`,
@@ -320,6 +324,16 @@ function DayColumn({ day, blocks, isToday, nowMin, drawing, editingId, onEdit, o
         </div>
       )}
 
+      {/* Time already gone is dimmed, so what is left of the day stands out. Scrolling up, or pointing at a past day, brings it back. */}
+      {(isToday || isPast) && (
+        <div
+          data-testid="past-dim"
+          data-revealed={revealed || undefined}
+          aria-hidden
+          className="past-dim pointer-events-none absolute inset-x-0 top-0 z-[5]"
+          style={{ height: isPast ? '100%' : minToPx(nowMin) }}
+        />
+      )}
       {isToday && (
         <div className="pointer-events-none absolute inset-x-0 z-10 flex items-center" style={{ top: minToPx(nowMin) }} aria-hidden>
           <span className="-ml-1 h-2 w-2 rounded-full bg-over" />
@@ -361,14 +375,24 @@ export function TimeGrid({ days, showHeader = false }: { days: Day[]; showHeader
     return () => clearInterval(timer);
   }, []);
 
-  // Open on the start of the working day (or just before now, if that is earlier).
+  // With today in view, open with now a quarter of the way down: a little of what has gone, mostly what is left.
+  // Otherwise open on the start of the working day.
   const firstDay = days[0];
   useLayoutEffect(() => {
-    const start = workingWindow(settings, firstDay).startMin;
-    const anchor = days.includes(current) ? Math.min(start, nowMinutes()) : start;
-    scroller.current?.scrollTo({ top: Math.max(0, minToPx(anchor - 30)) });
+    const el = scroller.current;
+    if (!el) return;
+    if (days.includes(current)) el.scrollTo({ top: Math.max(0, minToPx(nowMinutes()) - el.clientHeight / 4) });
+    else el.scrollTo({ top: Math.max(0, minToPx(workingWindow(settings, firstDay).startMin - 30)) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firstDay, days.length]);
+
+  const showsToday = days.includes(current);
+  // Scrolled up so that now sits below the middle: the person is looking back, so the past is shown plainly.
+  const [revealed, setRevealed] = useState(false);
+  const onScroll = () => {
+    const el = scroller.current;
+    if (el) setRevealed(el.scrollTop < minToPx(nowMinutes()) - el.clientHeight * 0.55);
+  };
 
   const blocks: Block[] = useMemo(() => {
     if (!schedule) return [];
@@ -490,14 +514,29 @@ export function TimeGrid({ days, showHeader = false }: { days: Day[]; showHeader
           ))}
         </div>
       )}
-      <div ref={scroller} data-testid="time-grid" data-hold-still className="min-h-0 flex-1 overflow-y-auto">
+      <div ref={scroller} onScroll={onScroll} data-testid="time-grid" data-hold-still className="min-h-0 flex-1 overflow-y-auto">
         <div className="relative flex" style={{ height: minToPx(DAY_MIN) }}>
           <div className="relative shrink-0" style={{ width: GUTTER }} aria-hidden>
             {Array.from({ length: 23 }, (_, i) => i + 1).map((hour) => (
-              <span key={hour} className="tabular absolute right-2 -translate-y-1/2 text-[10.5px] text-ink-3" style={{ top: minToPx(hour * 60) }}>
+              <span
+                key={hour}
+                // The hour next to the now label steps aside for it.
+                className={`tabular absolute right-2 -translate-y-1/2 text-[10.5px] text-ink-3 ${showsToday && Math.abs(hour * 60 - nowMin) < 14 ? 'opacity-0' : ''}`}
+                style={{ top: minToPx(hour * 60) }}
+              >
                 {formatClock(hour * 60, settings.timeFormat).replace(':00', settings.timeFormat === '12h' ? '' : ':00')}
               </span>
             ))}
+            {showsToday && (
+              <span
+                data-testid="now-label"
+                className="tabular absolute right-1 z-10 -translate-y-1/2 whitespace-nowrap rounded bg-over px-1 py-px text-[9.5px] font-semibold text-white"
+                style={{ top: minToPx(nowMin) }}
+              >
+                {/* Just the time, without AM/PM, so it fits beside the hours. */}
+                {formatClock(nowMin, settings.timeFormat).replace(/\s?[AP]M$/, '')}
+              </span>
+            )}
           </div>
           {days.map((day) => (
             <DayColumn
@@ -505,6 +544,8 @@ export function TimeGrid({ days, showHeader = false }: { days: Day[]; showHeader
               day={day}
               blocks={blocksByDay.get(day) ?? []}
               isToday={day === current}
+              isPast={day < current}
+              revealed={revealed}
               nowMin={nowMin}
               drawing={drag?.mode === 'create' && drag.day === day && drag.moved ? drag : null}
               editingId={editingId}

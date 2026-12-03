@@ -216,6 +216,15 @@ body {
   background-color: color-mix(in srgb, var(--tag) 28%, var(--surface));
   color: color-mix(in srgb, var(--tag) 60%, white);
 }
+/* Calendar: time already gone, washed back toward the page colour. Lifted by scrolling up (data-revealed) or pointing at the day. */
+.past-dim {
+  background: color-mix(in srgb, var(--canvas) 55%, transparent);
+  transition: opacity 0.4s ease;
+}
+.past-dim[data-revealed],
+.past-col:hover .past-dim {
+  opacity: 0;
+}
 .event-block {
   background: var(--hover);
   border: 1px solid var(--line-strong);

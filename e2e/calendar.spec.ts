@@ -277,3 +277,26 @@ test('an event can repeat monthly, a change can go to every later occurrence, an
   await page.goto('/today');
   await expect(page.getByTestId('event')).toHaveAccessibleName('Budget review, 09:00 – 10:00');
 });
+
+test('the calendar shows where you are in the day, with time already gone dimmed until you scroll back', async ({ page }) => {
+  await openAt(page, '15:40');
+  await expect(page.getByTestId('now-label')).toHaveText('15:40');
+  const grid = page.getByTestId('time-grid');
+  const dim = page.getByTestId('past-dim');
+  // Opens with now a quarter of the way down, and the morning dimmed.
+  const now = await grid.evaluate((el) => {
+    const label = el.querySelector('[data-testid="now-label"]')!.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    return (label.top - box.top) / box.height;
+  });
+  expect(now).toBeGreaterThan(0.15);
+  expect(now).toBeLessThan(0.5);
+  await expect(dim).toHaveCSS('opacity', '1');
+
+  // Scrolling up to look back lifts it; back down, it returns.
+  await grid.evaluate((el) => el.scrollTo({ top: 0 }));
+  await expect(dim).toHaveAttribute('data-revealed', 'true');
+  await expect(dim).toHaveCSS('opacity', '0');
+  await grid.evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
+  await expect(dim).not.toHaveAttribute('data-revealed');
+});
