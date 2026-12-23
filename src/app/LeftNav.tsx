@@ -19,6 +19,7 @@ import {
   Crosshair,
   Layers,
   Menu as MenuIcon,
+  NotebookPen,
   Plus,
   Sparkles,
   Sunrise,
@@ -51,6 +52,7 @@ const daily: Item[] = [
   { to: '/plan', label: 'Plan', icon: Sunrise, hint: 'P' },
   { to: '/shutdown', label: 'Shutdown', icon: Sunset, hint: 'O' },
   { to: '/highlights', label: 'Highlights', icon: Sparkles },
+  { to: '/diary', label: 'Diary', icon: NotebookPen },
 ];
 const weekly: Item[] = [
   { to: '/weekly/plan', label: 'Plan', icon: CalendarRange },

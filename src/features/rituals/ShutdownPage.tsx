@@ -1,5 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { ChevronDown, ChevronUp, Star, X } from 'lucide-react';
+import { DiaryEditor } from '@/features/diary/DiaryEditor';
 import { useEffect, useMemo, useState } from 'react';
 import { useToday } from '@/app/useToday';
 import { finishShutdown, reopenShutdown } from '@/data/commands/days';
@@ -245,7 +246,7 @@ export function ShutdownPage() {
               </>
             )}
           </Column>
-          <Column title="Reflection" width={360}>
+          <Column title="Diary" width={380}>
             <div role="radiogroup" aria-label="How was the day?" className="flex gap-1">
               {MOODS.map((m) => (
                 <button
@@ -261,14 +262,8 @@ export function ShutdownPage() {
                 </button>
               ))}
             </div>
-            <textarea
-              value={reflection}
-              onChange={(e) => setReflection(e.target.value)}
-              rows={7}
-              aria-label="Reflection"
-              placeholder="Today was…"
-              className="resize-none rounded-md border border-line bg-surface px-3 py-2 text-[14px] leading-relaxed outline-none focus:border-accent"
-            />
+            {/* The same entry as on the Diary page: written here once, kept there. */}
+            <DiaryEditor day={day} value={reflection} onChange={setReflection} placeholder="Today was… Type it, or press Dictate and say it." minRows={7} />
           </Column>
         </>
       )}

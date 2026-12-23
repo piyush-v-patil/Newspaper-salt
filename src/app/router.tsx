@@ -18,6 +18,7 @@ const ShutdownPage = lazy(() => import('@/features/rituals/ShutdownPage').then((
 const WeeklyPlanPage = lazy(() => import('@/features/rituals/WeeklyPages').then((m) => ({ default: m.WeeklyPlanPage })));
 const WeeklyReviewPage = lazy(() => import('@/features/rituals/WeeklyPages').then((m) => ({ default: m.WeeklyReviewPage })));
 const SetupPage = lazy(() => import('@/features/setup/SetupPage').then((m) => ({ default: m.SetupPage })));
+const DiaryPage = lazy(() => import('@/features/diary/DiaryPage').then((m) => ({ default: m.DiaryPage })));
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 import { ROUTER_BASE } from './appPath';
 import { Shell } from './Shell';
@@ -92,6 +93,7 @@ const planRoute = createRoute({
 });
 const shutdownRoute = createRoute({ getParentRoute: parent, path: '/shutdown', component: ShutdownPage });
 const highlightsRoute = createRoute({ getParentRoute: parent, path: '/highlights', component: HighlightsPage });
+const diaryRoute = createRoute({ getParentRoute: parent, path: '/diary', component: DiaryPage });
 const weeklyPlanRoute = createRoute({ getParentRoute: parent, path: '/weekly/plan', component: WeeklyPlanPage });
 const weeklyReviewRoute = createRoute({ getParentRoute: parent, path: '/weekly/review', component: WeeklyReviewPage });
 const backlogRoute = createRoute({
@@ -127,6 +129,7 @@ const routeTree = rootRoute.addChildren([
   planRoute,
   shutdownRoute,
   highlightsRoute,
+  diaryRoute,
   weeklyPlanRoute,
   weeklyReviewRoute,
   backlogRoute,

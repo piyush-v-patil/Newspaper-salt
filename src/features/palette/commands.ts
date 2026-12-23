@@ -31,6 +31,7 @@ export const COMMANDS: PaletteCommand[] = [
   { id: 'focus', label: 'Go to Focus', group: 'Go to', hint: 'F', keywords: 'timer pomodoro', run: { kind: 'navigate', to: '/focus' } },
   { id: 'backlog', label: 'Go to Backlog', group: 'Go to', hint: 'B', keywords: 'someday later folders', run: { kind: 'navigate', to: '/backlog' } },
   { id: 'highlights', label: 'Go to Highlights', group: 'Go to', keywords: 'journal reflection', run: { kind: 'navigate', to: '/highlights' } },
+  { id: 'diary', label: 'Go to Diary', group: 'Go to', keywords: 'journal dictate reflection what I did', run: { kind: 'navigate', to: '/diary' } },
   { id: 'settings', label: 'Go to Settings', group: 'Go to', keywords: 'preferences options', run: { kind: 'navigate', to: '/settings' } },
 
   { id: 'plan', label: 'Start daily planning', group: 'Rituals', hint: 'P', keywords: 'plan my day morning', run: { kind: 'navigate', to: '/plan' } },

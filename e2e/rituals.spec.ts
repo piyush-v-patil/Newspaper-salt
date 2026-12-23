@@ -187,7 +187,7 @@ test('daily shutdown reviews the day, keeps the highlights, and files them', asy
   await page.getByRole('button', { name: 'Remove Half done from highlights' }).click();
   await page.getByRole('button', { name: 'Star Shipped release' }).click();
   await page.getByRole('radio', { name: 'Mood 🙂' }).click();
-  await page.getByRole('textbox', { name: 'Reflection' }).fill('Today was steady. The release went out a day early.');
+  await page.getByRole('textbox', { name: 'Diary entry' }).fill('Today was steady. The release went out a day early.');
   await page.getByRole('button', { name: 'Done for the day' }).click();
 
   await expect(page.getByRole('heading', { name: 'Shutdown complete' })).toBeVisible();

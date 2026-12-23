@@ -41,6 +41,10 @@ test('working hours and the workload limit drive scheduling and the warning', as
   await page.getByLabel('Daily workload limit in hours').fill('2');
   await page.keyboard.press('Tab');
   await expect(page.getByText('Not working').or(page.getByText('7:00 working')).first()).toBeVisible();
+  // Saved, not just typed, before leaving the page.
+  await page.reload();
+  await expect(page.getByLabel('Daily workload limit in hours')).toHaveValue('2');
+  await expect(page.getByLabel('Tuesday start')).toHaveValue('10:00');
 
   await page.goto('/today');
   await quickAdd(page, 'Long one ~2h30');
